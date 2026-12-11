@@ -189,6 +189,17 @@ body.navdrag{-webkit-user-select:none;user-select:none}
 /* ===== Arrastar módulos entre grupos ===== */
 .sgrp.drop{outline:2px solid var(--ac);outline-offset:-2px;background:var(--pink)}
 .sgrpEmpty{margin:2px 8px 8px;padding:10px;border:1.5px dashed var(--ln);border-radius:12px;color:var(--mu);font-size:12.5px;text-align:center;line-height:1.4}
+
+/* ===== Correção: menu fechado totalmente fora da tela (todos os dispositivos) ===== */
+#side{box-sizing:border-box}
+@media(max-width:800px){
+  #side{width:min(292px,86vw);max-width:86vw;margin-left:0;transform:none;visibility:visible;pointer-events:auto;transition:transform .2s ease,visibility 0s}
+  #side.off{margin-left:0;transform:translateX(calc(-100% - 24px));visibility:hidden;pointer-events:none;box-shadow:none;transition:transform .2s ease,visibility 0s .2s}
+}
+@media(min-width:801px){
+  #side{width:238px;flex:0 0 238px;transform:none;visibility:visible;pointer-events:auto;transition:margin .2s ease,visibility 0s}
+  #side.off{margin-left:-248px;visibility:hidden;pointer-events:none;box-shadow:none;transition:margin .2s ease,visibility 0s .2s}
+}
 </style></head><body>
 <div id="app"><nav id="side" aria-label="Menu principal"></nav><div id="bd" data-a="side" aria-hidden="true"></div><main id="main"></main></div>
 <div id="auth" role="dialog" aria-modal="true" aria-label="Entrar no Mimo"></div>
@@ -821,7 +832,7 @@ function applyTheme(){const r=document.documentElement;if(S.gender=='m')r.datase
 function migrate(){if(S.shop&&S.shop.length&&!S.lists.length){S.lists=[{id:uid(),name:'Minha lista',items:S.shop.map(x=>({id:uid(),n:x.name,q:x.qty,d:!!x.done}))}];S.shop=[]}}
 function render(){migrate();applyTheme();bnavR();const p=PG[U.page]?U.page:'home';document.body.dataset.page=p;$('#side').innerHTML=`<div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><h1 class="sp sbrand" style="margin:4px 8px 12px">${brandE()}<span class="lb"> Mimo</span></h1></div><p class="mu lb" style="margin:-6px 10px 10px">${S.name?'Olá, '+E(S.name)+'!':'Olá! 👋'}</p>`+NAV.filter(([k])=>pageOn(k)).map(([k,i,l])=>`<button class="nv ${k==p?'on':''}" data-a="nav" data-p="${k}" title="${l}" ${k==p?'aria-current="page"':''}><span class="si em" aria-hidden="true">${ne(k)}</span><span class="lb">${l}</span></button>`).join('');
  $('#main').innerHTML=`<div id="top"><button data-a="side" aria-label="Mostrar ou ocultar menu">☰</button>${p!='home'?'<button data-a="back" aria-label="Voltar">←</button>':''}<h2>${PG[p][0]}</h2><button data-a="search" aria-label="Buscar">🔍</button><button class="sm" data-a="help" aria-label="Ajuda desta página">?</button>${p=='home'?'<button class="sm" data-a="rev" aria-label="Revisão da semana">📊 Semana</button>':''}</div>`+PG[p][1]()}
-function go(p){U.page=PG[p]?p:'home';if(location.hash.slice(1)!=U.page)location.hash=U.page;if(innerWidth<800)$('#side').classList.add('off');render();window.scrollTo(0,0)}
+function go(p){U.page=PG[p]?p:'home';if(location.hash.slice(1)!=U.page)location.hash=U.page;if(innerWidth<=800)$('#side').classList.add('off');render();window.scrollTo(0,0)}
 /* ---------- eventos ---------- */
 const A={close:close,pwshow(e){const i=document.getElementById(e.dataset.id);if(!i)return;const show=i.type=='password';i.type=show?'text':'password';e.textContent=show?'Ocultar':'Mostrar';e.setAttribute('aria-label',(show?'Ocultar':'Mostrar')+' senha');i.focus()},cfg(e){U.cfg=e.dataset.v||null;render()},pyear(e){U.py=e.dataset.v;render()},tutor:()=>tourStart(),tournext(){U.tour=(U.tour||0)+1;tourShow()},tourprev(){U.tour=Math.max(0,(U.tour||0)-1);tourShow()},tourskip:()=>tourEnd(),petsel(e){U.pet=e.dataset.id;render()},tripsel(e){U.trip=e.dataset.id;render()},
 gnext(e){const g=S.gifts.find(x=>x.id==e.dataset.id),o=['Ideia','Comprado','Entregue'];g.status=o[Math.min(2,o.indexOf(g.status)+1)];save();toast('Presente: '+g.status);render()},
@@ -1001,7 +1012,7 @@ const _isave=saveItem;saveItem=function(id,area){const before=S.items.length,cv=
 document.addEventListener('input',e=>{if(e.target.id=='sq')$('#sr').innerHTML=doSearch(e.target.value);if(e.target.id=='m_fs')fresUpd(e.target.value);const id=e.target.id||'';if(/^(sm_|sj_)/.test(id))simUpd();if(id.startsWith('ic_'))icUpd();if(id=='cv_b'||id=='cv_f'){const tp=tripCur(),rt=+tp.rate||0,v=+e.target.value;if(rt>0){if(id=='cv_b')$('#cv_f').value=v?+(v/rt).toFixed(2):'';else $('#cv_b').value=v?+(v*rt).toFixed(2):''}}});
 addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(PG[p]&&p!=U.page){U.page=p;render();window.scrollTo(0,0)}});
 $('#mod').addEventListener('click',e=>{if(e.target.id=='mod')close()});
-if(innerWidth<800)$('#side').classList.add('off');
+if(innerWidth<=800)$('#side').classList.add('off');
 setInterval(()=>{if(S.fast&&S.fast.cur)document.querySelectorAll('.fasttick').forEach(e=>{e.innerHTML=fastLive()});cdTick()},1000);
 /* ===== q2: conquistas, fim do dia, notificações ===== */
 const LVL=[['Semente','🌱',0],['Broto','🌿',25],['Flor','🌸',75],['Árvore','🌳',150],['Jardim','🏡',300],['Floresta','🌲',600],['Constelação','✨',1000]];
