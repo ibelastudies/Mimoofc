@@ -1505,7 +1505,7 @@ document.addEventListener('contextmenu',e=>{if(D||blk(e)&&T)e.preventDefault()},
 })();
 
 /* ===== q13: atualização automática do app e sincronização manual ===== */
-const BUILD='2026-12-22-r';
+const BUILD='2026-12-22-s';
 let _verNew=false;
 async function checkVer(manual){try{const r=await fetch(location.pathname+(location.search||''),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]==BUILD){if(manual)toast('Você já está na versão mais recente ✓');return}_verNew=m[1];let seen='';try{seen=sessionStorage.getItem('mimo_rl')||''}catch(x){}if(!busyUI()&&seen!=m[1]&&!manual){try{sessionStorage.setItem('mimo_rl',m[1])}catch(x){}try{await _pq}catch(x){}location.reload();return}verBar()}catch(x){if(manual)toast('Não consegui verificar agora.')}}
 function verBar(){if(document.getElementById('verbar'))return;const d=document.createElement('div');d.id='verbar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:200;background:var(--ac,#e8457a);color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;box-shadow:0 6px 20px rgba(0,0,0,.25)';d.innerHTML='<span>✨ Tem uma versão nova do Mimo Organiza.</span><button id="verbtn" style="background:#fff;color:#333;border:0;border-radius:10px;padding:8px 12px;font-weight:700">Atualizar</button>';document.body.appendChild(d);document.getElementById('verbtn').onclick=async()=>{try{await push()}catch(x){}location.reload()}}
@@ -2390,6 +2390,7 @@ render=function(){const r=_renderQuick.apply(this,arguments);try{
 function quickModal(){
  modal(`<h3>Registro rápido</h3><p class="mu" style="margin-top:0">Escolha o que quer registrar. Nada é salvo antes de você confirmar no formulário.</p><div class="qgrid">
  <button type="button" class="qbtn" data-a="qitem" data-type="tarefa"><b>✅ Tarefa</b><span>Ex.: comprar presente amanhã</span></button>
+ <button type="button" class="qbtn" data-a="qitem" data-type="compromisso"><b>📅 Compromisso</b><span>Ex.: consulta amanhã às 14h</span></button>
  <button type="button" class="qbtn" data-a="qhabit"><b>🌱 Hábito</b><span>Marcar feito hoje ou criar um novo</span></button>
  <button type="button" class="qbtn" data-a="qtx"><b>💸 Gasto</b><span>Ex.: mercado, farmácia, transporte</span></button>
  <button type="button" class="qbtn" data-a="qwater"><b>💧 Água</b><span>Registrar copos no hábito de água</span></button>
